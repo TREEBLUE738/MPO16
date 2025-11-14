@@ -1,0 +1,2331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SCIC Order App</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: Arial, sans-serif;
+            background-color: white;
+            padding: 24px;
+        }
+        
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+        
+        .header-section {
+            background-color: white;
+        }
+        
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 0;
+            border-bottom: 4px solid #1e3a8a;
+        }
+        
+        .header h1 {
+            font-size: 24px;
+            font-weight: bold;
+            color: #1e3a8a;
+        }
+        
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+        
+        .date-range {
+            font-size: 14px;
+            font-weight: 600;
+            color: #1e3a8a;
+        }
+        
+        .generated {
+            font-size: 10px;
+            color: #1e3a8a;
+            padding: 8px 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .legend {
+            background-color: #f5f5f5;
+            padding: 12px;
+            margin: 16px 0;
+        }
+        
+        .legend h3 {
+            font-size: 12px;
+            font-weight: 600;
+            color: #374151;
+            margin-bottom: 8px;
+        }
+        
+        .legend-items {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            font-size: 12px;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .legend-box {
+            width: 20px;
+            height: 14px;
+            display: inline-block;
+        }
+        
+        .priority-box { background-color: #ef4444; border-radius: 3px; }
+        .new-box { background-color: #2563eb; border-radius: 3px; }
+        .cancelled-box { background-color: #fbbf24; border-radius: 3px; }
+        .removed-box { background-color: #6b7280; border-radius: 3px; }
+        .reused-box { background: linear-gradient(135deg, #10b981 0%, #34d399 100%); border-radius: 3px; }
+        
+        .warning-text {
+            font-size: 14px;
+            font-weight: bold;
+            color: white;
+            background-color: #1e3a8a;
+            text-align: center;
+            padding: 12px;
+        }
+
+        .table-container {
+            background-color: white;
+            overflow-x: auto;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            border: 3px solid #000000;
+        }
+        
+        thead {
+            background-color: #1e3a8a;
+            color: white;
+        }
+        
+        th {
+            padding: 8px;
+            text-align: left;
+            font-size: 10px;
+            font-weight: 600;
+            border-right: 1px solid #475569;
+        }
+        
+        th:last-child {
+            border-right: 3px solid #000000;
+        }
+        
+        th:first-child {
+            border-left: 3px solid #000000;
+        }
+        
+        td {
+            padding: 8px;
+            font-size: 10px;
+            border-bottom: 1px solid #e5e7eb;
+            border-right: 1px solid #d1d5db;
+        }
+        
+        td:first-child {
+            border-left: 3px solid #000000;
+        }
+        
+        td:last-child {
+            border-right: 3px solid #000000;
+        }
+        
+        tbody tr:nth-child(4n+1) {
+            background-color: #f3f4f6;
+        }
+        
+        tbody tr:hover {
+            background-color: #e5e7eb;
+        }
+        
+        .order-group-start {
+            border-top: 3px solid #000000 !important;
+        }
+        
+        .order-group-start td:first-child {
+            border-left: 3px solid #000000 !important;
+        }
+        
+        .order-group-start td:last-child {
+            border-right: 3px solid #000000 !important;
+        }
+        
+        .order-group-middle td:first-child {
+            border-left: 3px solid #000000 !important;
+        }
+        
+        .order-group-middle td:last-child {
+            border-right: 3px solid #000000 !important;
+        }
+        
+        .order-group-end {
+            border-bottom: 3px solid #000000 !important;
+        }
+        
+        .order-group-end td:first-child {
+            border-left: 3px solid #000000 !important;
+        }
+        
+        .order-group-end td:last-child {
+            border-right: 3px solid #000000 !important;
+        }
+        
+        .comment-row {
+            background-color: #ffffff !important;
+        }
+        
+        .comment-row td {
+            color: #374151;
+            font-size: 12px;
+            padding: 12px 16px;
+        }
+        
+        .comment-label {
+            font-weight: 700;
+            color: #1e40af;
+            margin-right: 4px;
+        }
+        
+        .lang-badges {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 3px;
+            max-width: 320px;
+        }
+        
+        .lang-badge {
+            display: inline-block;
+            height: 28px;
+            min-width: 56px;
+            padding: 5px 10px;
+            font-size: 11px;
+            font-weight: 600;
+            line-height: 18px;
+            text-align: center;
+            color: white;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        
+        .lang-cancelled {
+            background-color: #fbbf24;
+            color: white;
+        }
+        
+        .lang-reused {
+            background: linear-gradient(135deg, #10b981 0%, #34d399 100%);
+            color: white;
+            position: relative;
+        }
+        
+        .reused-icon {
+            display: inline;
+            font-size: 12px;
+        }
+        
+        .lang-priority { background-color: #ec4a5f; color: white; }
+        .lang-new { background-color: #2563eb; color: white; }
+        .lang-new-priority { background-color: #2563eb; color: white; }
+        .lang-standard { background-color: #e5e7eb; color: #374151; }
+        
+        .status-badge {
+            display: inline-block;
+            padding: 2px 8px;
+            font-size: 10px;
+            font-weight: 600;
+            border-radius: 3px;
+            border: 1px solid;
+        }
+        
+        .status-new {
+            background-color: #f0fdf4;
+            color: #15803d;
+            border-color: #bbf7d0;
+        }
+        
+        .status-update {
+            background-color: #fefce8;
+            color: #a16207;
+            border-color: #fef08a;
+        }
+        
+        .text-center {
+            text-align: center;
+        }
+        
+        .font-medium {
+            font-weight: 500;
+        }
+        
+        .text-gray-900 {
+            color: #111827;
+        }
+        
+        .text-gray-600 {
+            color: #4b5563;
+        }
+        
+        .total-row {
+            background-color: #dbeafe !important;
+            font-weight: 600;
+        }
+        
+        .grand-total-row {
+            background-color: #1e3a8a !important;
+            color: white;
+            font-weight: 700;
+        }
+        
+        .grand-total-row td {
+            border-color: #1e3a8a;
+        }
+        
+        .stage-group {
+            border-top: 3px solid #1e3a8a;
+        }
+        
+        .col-position {
+            width: 35px;
+            max-width: 35px;
+        }
+        
+        .col-stage {
+            width: 45px;
+            max-width: 45px;
+        }
+        
+        .col-request-type {
+            width: 35px;
+            max-width: 35px;
+        }
+        
+        .col-connections {
+            width: 77px;
+            max-width: 77px;
+            text-align: center;
+        }
+        
+        .connection-indicator {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            position: relative;
+        }
+        
+        .connection-badge {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 18px;
+            font-weight: bold;
+            box-shadow: 0 2px 6px rgba(16, 185, 129, 0.3);
+            position: relative;
+        }
+        
+        .connection-badge.outgoing {
+            background-color: #ef4444;
+            box-shadow: 0 2px 6px rgba(239, 68, 68, 0.3);
+        }
+        
+        /* Traffic Light Style for Outgoing Connections - Based on uploaded icon */
+        .connection-badge.outgoing.traffic-light {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 18px;
+            font-weight: bold;
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            box-shadow: 0 2px 6px rgba(239, 68, 68, 0.3);
+            position: relative;
+        }
+        
+        .connection-count-badge-outgoing {
+            position: absolute;
+            top: -4px;
+            right: -4px;
+            background-color: #ef4444;
+            color: white;
+            font-size: 9px;
+            font-weight: bold;
+            padding: 2px 5px;
+            border-radius: 10px;
+            border: 2px solid white;
+            line-height: 1;
+            min-width: 16px;
+            text-align: center;
+        }
+        
+        .traffic-light-label {
+            background-color: #1e3a8a;
+            color: white;
+            padding: 3px 8px;
+            border-radius: 6px;
+            font-size: 9px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+        
+        .connection-badge.incoming {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 18px;
+            font-weight: bold;
+            background: linear-gradient(135deg, #10b981 0%, #34d399 100%);
+            box-shadow: 0 2px 6px rgba(16, 185, 129, 0.3);
+            position: relative;
+        }
+        
+        .connection-count-badge {
+            position: absolute;
+            top: -4px;
+            right: -4px;
+            background-color: #ef4444;
+            color: white;
+            font-size: 9px;
+            font-weight: bold;
+            padding: 2px 5px;
+            border-radius: 10px;
+            border: 2px solid white;
+            line-height: 1;
+            min-width: 16px;
+            text-align: center;
+        }
+        
+        .connection-text {
+            font-size: 9px;
+            color: #6b7280;
+            white-space: nowrap;
+        }
+        
+        .connection-orders {
+            background-color: #1e3a8a;
+            color: white;
+            padding: 3px 8px;
+            border-radius: 6px;
+            font-size: 9px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+        
+        .connection-info-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background-color: #dbeafe;
+            border-radius: 14px;
+            padding: 5px 10px;
+            font-size: 11px;
+            color: #1e40af;
+            font-weight: 500;
+            margin-top: 2px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+        
+        .connection-info-badge::before {
+            content: '';
+        }
+        
+        .connection-icon {
+            width: 14px;
+            height: 14px;
+            background-color: #3b82f6;
+            border-radius: 2px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 8px;
+            font-weight: bold;
+        }
+        
+        .col-segment-title {
+            max-width: 72px;
+            word-wrap: break-word;
+        }
+        
+        .col-plc {
+            width: 30px;
+            max-width: 30px;
+        }
+        
+        .col-segment-date {
+            width: 55px;
+            max-width: 55px;
+        }
+        
+        .col-segment-time {
+            width: 55px;
+            max-width: 55px;
+        }
+        
+        .col-request-date {
+            width: 55px;
+            max-width: 55px;
+        }
+        
+        .col-provider-code {
+            width: 55px;
+            max-width: 55px;
+        }
+        
+        .col-coreper-code {
+            width: 40px;
+            max-width: 40px;
+        }
+        
+        .col-regime {
+            width: 35px;
+            max-width: 35px;
+        }
+        
+        .col-half-full-day {
+            width: 45px;
+            max-width: 45px;
+            word-wrap: break-word;
+            white-space: normal;
+        }
+        
+        .col-extra-hours {
+            width: 35px;
+            max-width: 35px;
+        }
+        
+        .col-interpr-per-lang {
+            width: 40px;
+            max-width: 40px;
+        }
+        
+        .col-total-interpret {
+            width: 40px;
+            max-width: 40px;
+        }
+        
+        .col-deadline {
+            width: 44px;
+            max-width: 44px;
+        }
+        
+        .col-estimate-costs {
+            width: 48px;
+            max-width: 48px;
+        }
+        
+        .cancelled-row {
+            background-color: #fecaca !important;
+        }
+        
+        .cancelled-row:hover {
+            background-color: #fca5a5 !important;
+        }
+        
+        .cancelled-badge {
+            display: inline-block;
+            padding: 4px 8px;
+            font-size: 10px;
+            font-weight: 600;
+            color: white;
+            background-color: #ef4444;
+            border-radius: 3px;
+            margin-left: 8px;
+        }
+        
+        .notes-row {
+            background-color: #ecfdf5 !important;
+        }
+        
+        .notes-row td {
+            font-size: 12px;
+            color: #065f46;
+            font-weight: 400;
+            padding: 12px 16px;
+        }
+        
+        .notes-label {
+            font-weight: 700;
+            color: #065f46;
+            margin-right: 8px;
+        }
+        
+        .notes-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background-color: #d1fae5;
+            border: 1px solid #86efac;
+            border-radius: 20px;
+            padding: 8px 16px;
+            font-size: 12px;
+            color: #065f46;
+            font-weight: 500;
+            width: calc(100% - 80px);
+        }
+        
+        .notes-input {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background-color: #d1fae5;
+            border: 1px solid #86efac;
+            border-radius: 20px;
+            padding: 8px 16px;
+            font-size: 12px;
+            color: #065f46;
+            font-weight: 500;
+            outline: none;
+            font-family: Arial, sans-serif;
+            width: 680px;
+            box-sizing: border-box;
+            height: auto;
+            line-height: 1.5;
+            vertical-align: middle;
+        }
+        
+        .notes-icon {
+            font-size: 16px;
+            color: #059669;
+        }
+        
+        .reused-indicator {
+            display: inline-block;
+            width: 32px;
+            height: 32px;
+            background-color: #10b981;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 32px;
+            color: white;
+            font-weight: bold;
+            margin-right: 8px;
+        }
+        
+        .cancelled-indicator {
+            display: inline-block;
+            width: 32px;
+            height: 32px;
+            background-color: #ef4444;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 32px;
+            color: white;
+            font-weight: bold;
+            margin-right: 8px;
+        }
+        
+        .cancelled-title {
+            text-decoration: line-through;
+            text-decoration-color: #6b7280;
+            text-decoration-thickness: 2px;
+        }
+        
+        /* Cancelled and Reused Panel Styles */
+        .reused-panel {
+            border: 2px solid #198754;
+            border-radius: 6px;
+            padding: 14px;
+            margin: 16px 0;
+            background-color: #f8fff8;
+        }
+        
+        .reused-panel-header {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 10px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #198754;
+        }
+        
+        .reused-panel-icon {
+            font-size: 16px;
+            color: #198754;
+        }
+        
+        .reused-orders-container {
+            display: flex;
+            align-items: stretch;
+            gap: 0;
+        }
+        
+        .reused-order-box {
+            flex: 1;
+            padding: 10px 14px;
+            background-color: #FFF5F5;
+            border-left: 4px solid #d32f2f;
+            border-radius: 4px;
+            min-height: 50px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .reused-order-box.active-box {
+            background-color: #F0FFF4;
+            border-left: 0;
+        }
+        
+        .connector-block {
+            background-color: #FFFFFF;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 50px;
+            padding: 0 12px;
+            gap: 0;
+        }
+        
+        .connector-arrow {
+            display: block;
+        }
+        
+        .vertical-green-bar {
+            width: 4px;
+            height: 50px;
+            background-color: #28A745;
+            border-top-left-radius: 4px;
+            border-bottom-left-radius: 4px;
+        }
+        
+        .reused-order-content {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            width: 100%;
+        }
+        
+        .reused-order-number {
+            font-size: 15px;
+            font-weight: bold;
+            color: #003a8c;
+        }
+        
+        .reused-order-title {
+            font-size: 12px;
+            color: #444;
+            font-weight: 400;
+            flex: 1;
+            letter-spacing: 0.2px;
+        }
+        
+        .reused-lang-badge {
+            background-color: #198754;
+            color: white;
+            padding: 3px 10px;
+            border-radius: 9999px;
+            font-size: 10px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+        
+        .reused-order-status {
+            font-size: 10px;
+            font-weight: 600;
+            color: #6c757d;
+            padding: 3px 10px;
+            border-radius: 9999px;
+            background-color: white;
+            border: 1px solid #6c757d;
+            white-space: nowrap;
+        }
+        
+        .reused-order-status.active {
+            color: #198754;
+            background-color: white;
+            border: 1px solid #198754;
+        }
+        
+        /* Print styles for A3 page */
+        @media print {
+            @page {
+                size: A3 landscape;
+                margin: 0.5cm;
+            }
+            
+            body {
+                padding: 24px;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            
+            * {
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            
+            .table-container {
+                overflow: visible;
+            }
+            
+            /* Prevent page breaks inside order groups */
+            .order-group-start,
+            .order-group-middle,
+            .order-group-end {
+                page-break-inside: avoid;
+            }
+            
+            /* Prevent thead from repeating on every page */
+            thead {
+                display: table-row-group;
+            }
+            
+            /* Ensure all backgrounds and colors are preserved */
+            thead {
+                background-color: #1e3a8a !important;
+                color: white !important;
+            }
+            
+            th {
+                background-color: #1e3a8a !important;
+                color: white !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            
+            .lang-badge {
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            
+            .lang-priority {
+                background-color: #ec4a5f !important;
+                color: white !important;
+            }
+            
+            .lang-new {
+                background-color: #2563eb !important;
+                color: white !important;
+            }
+            
+            .lang-new-priority {
+                background-color: #2563eb !important;
+                color: white !important;
+            }
+            
+            .lang-standard {
+                background-color: #e5e7eb !important;
+                color: #374151 !important;
+            }
+            
+            .lang-cancelled {
+                background-color: #fbbf24 !important;
+                color: white !important;
+            }
+            
+            .lang-reused {
+                background: linear-gradient(135deg, #10b981 0%, #34d399 100%) !important;
+                color: white !important;
+            }
+            
+            .notes-row {
+                background-color: #ecfdf5 !important;
+            }
+            
+            .notes-row td {
+                color: #065f46 !important;
+            }
+            
+            .notes-input {
+                background-color: #d1fae5 !important;
+                border: 1px solid #86efac !important;
+                color: #065f46 !important;
+            }
+            
+            .comment-row {
+                background-color: #fffbeb !important;
+            }
+            
+            .comment-row td {
+                color: #92400e !important;
+            }
+            
+            tbody tr:nth-child(4n+1) {
+                background-color: #f3f4f6 !important;
+            }
+            
+            .cancelled-row {
+                background-color: #fecaca !important;
+            }
+            
+            .warning-text {
+                background-color: #1e3a8a !important;
+                color: white !important;
+            }
+            
+            /* Prevent warning-text rows from repeating on every page */
+            tr:has(th.warning-text) {
+                page-break-after: avoid;
+                display: table-row !important;
+            }
+            
+            .connection-badge.outgoing {
+                background-color: #ef4444 !important;
+            }
+            
+            .connection-badge.incoming {
+                background: linear-gradient(135deg, #10b981 0%, #34d399 100%) !important;
+            }
+            
+            .connection-orders {
+                background-color: #1e3a8a !important;
+                color: white !important;
+            }
+            
+            .traffic-light-label {
+                background-color: #1e3a8a !important;
+                color: white !important;
+            }
+            
+            .grand-total-row {
+                background-color: #1e3a8a !important;
+                color: white !important;
+            }
+            
+            .total-row {
+                background-color: #dbeafe !important;
+            }
+            
+            /* Connection and summary boxes */
+            .connection-summary {
+                background: linear-gradient(135deg, #fff5f5, #f0fff4) !important;
+                border: 2px solid #28a745 !important;
+            }
+            
+            .connection-summary-title {
+                color: #28a745 !important;
+            }
+            
+            .removed-lang-summary {
+                background: linear-gradient(135deg, #fff5f5, #f5f5f5) !important;
+                border: 2px solid #6b7280 !important;
+            }
+            
+            .removed-lang-summary-title {
+                color: #6b7280 !important;
+            }
+            
+            .reused-panel {
+                border: 2px solid #198754 !important;
+                background-color: #f8fff8 !important;
+            }
+            
+            .reused-panel-header {
+                color: #198754 !important;
+            }
+            
+            .connection-item {
+                background-color: white !important;
+                border: 1px solid #dee2e6 !important;
+            }
+            
+            .connection-from {
+                background-color: #fff5f5 !important;
+                border-left: 3px solid #dc3545 !important;
+            }
+            
+            .connection-to {
+                background-color: #f0fff4 !important;
+                border-left: 3px solid #28a745 !important;
+            }
+            
+            .connection-lang-tag {
+                background-color: #28a745 !important;
+                color: white !important;
+            }
+            
+            .removed-lang-info {
+                background-color: #fff5f5 !important;
+                border-left: 3px solid #6b7280 !important;
+            }
+            
+            .removed-lang-tag {
+                background-color: #6b7280 !important;
+                color: white !important;
+            }
+            
+            .reused-order-box {
+                background-color: #FFF5F5 !important;
+                border-left: 4px solid #d32f2f !important;
+            }
+            
+            .reused-order-box.active-box {
+                background-color: #F0FFF4 !important;
+            }
+            
+            .vertical-green-bar {
+                background-color: #28A745 !important;
+            }
+            
+            .reused-lang-badge {
+                background-color: #198754 !important;
+                color: white !important;
+            }
+            
+            .connection-count-badge,
+            .connection-count-badge-outgoing {
+                background-color: #ef4444 !important;
+                color: white !important;
+                border: 2px solid white !important;
+            }
+            
+            /* Ensure legend colors print correctly */
+            .legend {
+                background-color: #f5f5f5 !important;
+            }
+            
+            .priority-box {
+                background-color: #ef4444 !important;
+            }
+            
+            .new-box {
+                background-color: #2563eb !important;
+            }
+            
+            .cancelled-box {
+                background-color: #fbbf24 !important;
+            }
+            
+            .removed-box {
+                background-color: #6b7280 !important;
+            }
+            
+            .reused-box {
+                background: linear-gradient(135deg, #10b981 0%, #34d399 100%) !important;
+            }
+            
+            /* Preserve header styling */
+            .header {
+                border-bottom: 4px solid #1e3a8a !important;
+            }
+            
+            .header h1 {
+                color: #1e3a8a !important;
+            }
+            
+            .date-range {
+                color: #1e3a8a !important;
+            }
+            
+            .generated {
+                color: #1e3a8a !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header-section">
+            <div class="header">
+                <h1>HOP ORDER - 1 WEEK</h1>
+                <div class="header-right">
+                    <div class="date-range" id="dateRange"></div>
+                </div>
+            </div>
+            <div class="generated" id="generated"></div>
+            
+           <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SCIC ORDER - 2 WEEKS</title>
+    <style>
+        /* All the original CSS from line 7 to 513 is kept here for styling */
+        @page {
+            size: A3 landscape;
+            margin: 15mm;
+        }
+
+        @media print {
+            body {
+                padding: 0;
+                background-color: white;
+            }
+            
+            .container {
+                max-width: 100%;
+                box-shadow: none;
+                border-radius: 0;
+                padding: 20px;
+            }
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            padding: 10px;
+            background-color: #f5f5f5;
+        }
+
+        .container {
+            max-width: 100%;
+            margin: 0 auto;
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        /* ... Styles for header, legend, table, etc. are included but not used ... */
+
+        /* Connection column styling - Enhanced Professional Design */
+        .connection-col {
+            width: 100px;
+            text-align: center;
+            vertical-align: middle;
+            position: relative;
+            padding: 15px 10px;
+        }
+
+        .connection-indicator {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .connection-source {
+            background: linear-gradient(135deg, #c82333 0%, #dc3545 100%);
+            color: white;
+            box-shadow: 0 4px 12px rgba(220, 53, 69, 0.3), 
+                        0 0 0 3px rgba(220, 53, 69, 0.1);
+            border: 2px solid rgba(255, 255, 255, 0.9);
+        }
+
+        .connection-target {
+            background: linear-gradient(135deg, #218838 0%, #28a745 100%);
+            color: white;
+            box-shadow: 0 4px 12px rgba(40, 167, 69, 0.3), 
+                        0 0 0 3px rgba(40, 167, 69, 0.1);
+            border: 2px solid rgba(255, 255, 255, 0.9);
+        }
+
+        /* Visual connecting line - Removed */
+        .connection-line {
+            position: relative;
+        }
+
+        .connection-badge {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 24px;
+            font-weight: bold;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+        }
+
+        .connection-badge::before {
+            content: '';
+        }
+
+        .connection-badge.outgoing {
+            background-color: #ef4444;
+        }
+
+        .connection-badge.incoming {
+            background-color: #10b981;
+        }
+
+        .connection-details {
+            font-size: 10px;
+            color: #6c757d;
+            margin-top: 6px;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-style: italic;
+        }
+
+        /* Connection summary box */
+        .connection-summary {
+            background: linear-gradient(135deg, #fff5f5, #f0fff4);
+            border: 2px solid #28a745;
+            border-radius: 6px;
+            padding: 8px 12px;
+            margin-bottom: 12px;
+        }
+
+        .connection-summary-title {
+            font-weight: bold;
+            color: #28a745;
+            margin-bottom: 8px;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .connection-list {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .connection-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background-color: white;
+            padding: 6px 10px;
+            border-radius: 4px;
+            border: 1px solid #dee2e6;
+            font-size: 10px;
+        }
+
+        .connection-from {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 4px 8px;
+            background-color: #fff5f5;
+            border-left: 3px solid #dc3545;
+            border-radius: 3px;
+        }
+
+        .connection-arrow {
+            color: #28a745;
+            font-size: 16px;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+
+        .connection-to {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 4px 8px;
+            background-color: #f0fff4;
+            border-left: 3px solid #28a745;
+            border-radius: 3px;
+        }
+
+        .connection-order-num {
+            font-weight: bold;
+            color: #003d7a;
+            min-width: 30px;
+        }
+
+        .connection-title {
+            color: #495057;
+            font-size: 9px;
+            flex: 1;
+        }
+
+        .connection-lang-tag {
+            background-color: #28a745;
+            color: white;
+            padding: 2px 5px;
+            border-radius: 8px;
+            font-size: 9px;
+            white-space: nowrap;
+        }
+
+        .connection-status {
+            font-size: 8px;
+            color: #6c757d;
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+
+        /* Removed languages summary box - matching connection-summary */
+        .removed-lang-summary {
+            background: linear-gradient(135deg, #fff5f5, #f5f5f5);
+            border: 2px solid #6b7280;
+            border-radius: 6px;
+            padding: 8px 12px;
+            margin-bottom: 12px;
+        }
+
+        .removed-lang-summary-title {
+            font-weight: bold;
+            color: #6b7280;
+            margin-bottom: 8px;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .removed-lang-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background-color: white;
+            padding: 6px 10px;
+            border-radius: 4px;
+            border: 1px solid #dee2e6;
+            font-size: 10px;
+        }
+
+        .removed-lang-info {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 4px 8px;
+            background-color: #fff5f5;
+            border-left: 3px solid #6b7280;
+            border-radius: 3px;
+        }
+
+        .removed-lang-tag {
+            background-color: #6b7280;
+            color: white;
+            padding: 2px 5px;
+            border-radius: 8px;
+            font-size: 9px;
+            white-space: nowrap;
+        }
+        
+        /* ... Other styles ... */
+
+    </style>
+</head>
+<body>
+  
+<div class="connection-summary">
+        <div class="connection-summary-title">↻ Cancelled by EIP and reused languages (from a cancelled order)</div>
+        <div class="connection-list">
+			<div class="connection-item">
+                <div class="connection-from">
+                    <span class="connection-order-num">#6</span>
+                    <span class="connection-title">BRIEFING EMPLOYMENT, SOCIAL POLICY..</span>
+                    <span class="connection-lang-tag">NL</span>
+                    <span class="connection-status">Cancelled</span>
+                </div>
+                <div class="connection-arrow">→</div>
+                <div class="connection-to">
+                    <span class="connection-order-num">#5</span>
+                    <span class="connection-title">ECONOMIC AND FINANCIAL AFFAIRS COUNCIL...</span>
+                    <span class="connection-lang-tag">NL</span>
+                    <span class="connection-status">Active</span>
+                </div>
+            </div>
+            <div class="connection-item">
+                <div class="connection-from">
+                    <span class="connection-order-num">#6</span>
+                    <span class="connection-title">BRIEFING EMPLOYMENT, SOCIAL POLICY..</span>
+                    <span class="connection-lang-tag">FR</span>
+                    <span class="connection-status">Cancelled</span>
+                </div>
+                <div class="connection-arrow">→</div>
+                <div class="connection-to">
+                    <span class="connection-order-num">#7</span>
+                    <span class="connection-title">BRIEFING EDUCATION, YOUTH, CULTURE...</span>
+                    <span class="connection-lang-tag">FR</span>
+                    <span class="connection-status">Active</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+ 
+
+   <div class="removed-lang-summary">
+        <div class="removed-lang-summary-title">✖ Languages removed by provider (present in initial order)</div>
+        <div class="connection-list">
+            <div class="removed-lang-item">
+                <div class="removed-lang-info">
+                    <span class="connection-order-num">#5</span>
+                    <span class="connection-title">ECONOMIC AND FINANCIAL AFFAIRS COUNCIL</span>
+                    <span class="removed-lang-tag">SL</span>
+                    <span class="connection-status">Removed</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="removed-lang-summary" style="background: #fffbf0; border: 2px solid #fbbf24;">
+        <div class="removed-lang-summary-title" style="color: #fbbf24;">⊘ Cancelled by EIP and not reused languages (present in initial order)</div>
+        <div class="connection-list">
+            <div class="removed-lang-item">
+                <div class="removed-lang-info" style="border-left: 3px solid #fbbf24;">
+                    <span class="connection-order-num">#5</span>
+                    <span class="connection-title">ECONOMIC AND FINANCIAL AFFAIRS COUNCIL</span>
+                    <span class="removed-lang-tag" style="background-color: #fbbf24; color: white;">MT</span>
+                    <span class="connection-status">Cancelled</span>
+                </div>
+            </div>
+            <div class="removed-lang-item">
+                <div class="removed-lang-info" style="border-left: 3px solid #fbbf24;">
+                    <span class="connection-order-num">#6</span>
+                    <span class="connection-title">BRIEFING EMPLOYMENT, SOCIAL POLICY, HEALTH, AND CONSUMER AFFAIRS COUNCIL</span>
+                    <span class="removed-lang-tag" style="background-color: #fbbf24; color: white;">EN</span>
+                    <span class="connection-status">Cancelled</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="removed-lang-summary">
+        <div class="removed-lang-summary-title">✖ Languages removed by provider (present in initial order)</div>
+        <div class="connection-list">
+            <div class="removed-lang-item">
+                <div class="removed-lang-info">
+                    <span class="connection-order-num">#5</span>
+                    <span class="connection-title">ECONOMIC AND FINANCIAL AFFAIRS COUNCIL</span>
+                    <span class="removed-lang-tag">SL</span>
+                    <span class="connection-status">Removed</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="removed-lang-summary" style="background: linear-gradient(135deg, #f0f5ff, #f5faff); border: 2px solid #2563eb;">
+        <div class="removed-lang-summary-title" style="color: #2563eb;">• New Languages (not in initial order)</div>
+        <div class="connection-list">
+            <div class="removed-lang-item">
+                <div class="removed-lang-info" style="border-left: 3px solid #2563eb; background-color: #f5faff;">
+                    <span class="connection-order-num">#5</span>
+                    <span class="connection-title">ECONOMIC AND FINANCIAL AFFAIRS COUNCIL</span>
+                    <span class="removed-lang-tag" style="background-color: #2563eb; color: white;">UK</span>
+                    <span class="connection-status" style="color: #2563eb; border-color: #2563eb;">Added</span>
+                </div>
+            </div>
+       
+            <div class="removed-lang-item">
+                <div class="removed-lang-info" style="border-left: 3px solid #2563eb; background-color: #f5faff;">
+                    <span class="connection-order-num">#10</span>
+                    <span class="connection-title">INFORMAL COREPER 1 - PERMANENT REPRESENTATIVES COMMITTEE	</span>
+                    <span class="removed-lang-tag" style="background-color: #2563eb; color: white;">PL</span>
+                    <span class="connection-status" style="color: #2563eb; border-color: #2563eb;">Added</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>
+			
+			
+            
+            <div class="legend">
+                <h3>Color Legend - Language Indicators:</h3>
+                <div class="legend-items">
+                    <div class="legend-item">
+                        <span class="legend-box priority-box"></span>
+                        <span>★ Priority Languages</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-box new-box"></span>
+                        <span>• New Languages (not in initial order)</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-box cancelled-box"></span>
+                        <span>⊘ Cancelled by EIP and not reused languages (present in initial order)</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-box removed-box"></span>
+                        <span>✖ Languages removed by provider (present in initial order)</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-box reused-box"></span>
+                        <span>↻ Cancelled by EIP and reused languages (from a cancelled order)</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th colspan="20" class="warning-text">EARLIER PLACED 8 WEEK ORDERS FOR WEEK 20-26.10.2025 WITHOUT CHANGES</th>
+                    </tr>
+                    <tr>
+                        <th class="col-position">Order Number</th>
+                        <th class="col-stage">Stage</th>
+                        <th class="col-request-type">Request Type</th>
+                        <th class="col-connections">Connections</th>
+                        <th class="col-segment-title">Segment Title</th>
+                        <th class="col-plc">PLC</th>
+                        <th class="col-segment-date">Segment Date</th>
+                        <th class="col-segment-time">Segment Time</th>
+                        <th class="col-request-date">Request Date</th>
+                        <th class="col-provider-code">Provider Code</th>
+                        <th class="col-coreper-code">Coreper Code</th>
+                        <th class="col-regime">Regime</th>
+                        <th>Passive Languages</th>
+                        <th>Active Languages</th>
+                        <th class="col-half-full-day">Half/Full day</th>
+                        <th class="col-extra-hours">Extra Hours</th>
+                        <th class="col-interpr-per-lang">Interpr per Language</th>
+                        <th class="col-total-interpret">Total Interpret</th>
+                        <th class="col-deadline">Deadline Expiry Date</th>
+                        <th class="col-estimate-costs">Estimate Costs</th>
+                    </tr>
+                </thead>
+                <tbody id="ordersTable"></tbody>
+            </table>
+        </div>
+    </div>
+    
+    <script>
+        const PRIORITY_LANGUAGES = ['FR', 'DE', 'EN', 'IT', 'ES'];
+        const STANDARD_GREY_LANGUAGES = ['BG', 'CS', 'DA', 'EL', 'ET', 'FI', 'FR', 'EN', 'GA', 'HU', 'HR', 'LT', 'LV', 'MT', 'NL', 'PL', 'PT', 'RO', 'SK', 'SL', 'SV'];
+        
+        const dateRange = {
+            start: '20.10.2025',
+            end: '26.10.2025'
+        };
+
+        const orders = [
+            {
+                stage: '8 Weeks',
+                requestType: 'No Changes',
+                position: 1,
+                segmentTitle: 'BRIEFING ENVIRONMENT COUNCIL',
+                segmentDateTime: '2025-10-21 09:40 - 10:00',
+                requestDate: '01.08.2025',
+                providerCode: '0400MB50',
+                place: 'LUX',
+                coreperCode: 'J.99',
+                regime: '2/2',
+                passiveLanguages: ['FR', 'EN'],
+                activeLanguages: ['FR', 'EN'],
+                fullHalfDay: 'H',
+                extraHours: 0,
+                interpretersPerLang: 2,
+                totalInterpret: 4,
+                orderStatus: 'No Changes',
+                comments: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit.',
+                expiryDate: '',
+                estimateCosts: '€5.800,00',
+                initialLanguages: ['FR', 'EN'],
+            },
+            {
+                stage: '8 Weeks',
+                requestType: 'No Changes',
+                position: 2,
+                segmentTitle: 'TRANSPORT, TELECOMMUNICATIONS AND ENERGY COUNCIL (TRANSPORT) - MINISTERIAL LUNCH',
+                segmentDateTime: '2025-10-21 12:30 - 14:00',
+                requestDate: '01.08.2025',
+                providerCode: '0400M571',
+                place: 'BXL',
+                coreperCode: 'H.99',
+                regime: '17/17',
+                passiveLanguages: ['FR', 'DE', 'EN', 'IT', 'ES', 'PT', 'EL', 'DA', 'CS', 'LT', 'HU', 'MT', 'PL', 'SL', 'BG', 'RO', 'HR'],
+                activeLanguages: ['FR', 'DE', 'EN', 'IT', 'ES', 'PT', 'EL', 'DA', 'CS', 'LT', 'HU', 'MT', 'PL', 'SL', 'BG', 'RO', 'HR'],
+                fullHalfDay: 'H',
+                extraHours: 0,
+                interpretersPerLang: 3,
+                totalInterpret: 51,
+                orderStatus: 'Update',
+                comments: 'Urgent. Original cost €66,300 was incorrect, corrected to €73,950 based on BXL/H rate (51 * 1250).',
+                expiryDate: '25.10.2025',
+                estimateCosts: '€73.950,00',
+                initialLanguages: ['FR', 'DE', 'EN', 'IT', 'ES', 'NL', 'PT', 'EL', 'DA', 'FI', 'SV', 'CS', 'ET', 'LV', 'LT', 'HU', 'MT', 'PL', 'SK', 'SL', 'BG', 'RO', 'HR'],
+            },
+            {
+                stage: '8 Weeks',
+                requestType: 'No Changes',
+                position: 3,
+                segmentTitle: 'JUSTICE AND HOME AFFAIRS COUNCIL',
+                segmentDateTime: '2025-10-21 10:00 - 12:30 14:00 - 18:30',
+                requestDate: '15.09.2025',
+                providerCode: '0400M130',
+                place: 'BXL',
+                coreperCode: 'E.99',
+                regime: '23/23',
+                passiveLanguages: ['FR', 'DE', 'EN', 'IT', 'ES', 'NL', 'PT', 'EL', 'DA', 'FI', 'SV', 'CS', 'ET', 'LV', 'LT', 'HU', 'MT', 'PL', 'SK', 'SL', 'BG', 'RO', 'HR'],
+                activeLanguages: ['FR', 'DE', 'EN', 'IT', 'ES', 'NL', 'PT', 'EL', 'DA', 'FI', 'SV', 'CS', 'ET', 'LV', 'LT', 'HU', 'MT', 'PL', 'SK', 'SL', 'BG', 'RO', 'HR'],
+                fullHalfDay: 'F',
+                extraHours: 0,
+                interpretersPerLang: 3,
+                totalInterpret: 69,
+                orderStatus: 'Update',
+                comments: 'High priority',
+                expiryDate: '',
+                estimateCosts: '€103.500,00',
+                initialLanguages: ['FR', 'DE', 'EN', 'IT', 'ES', 'NL', 'PT', 'EL', 'DA', 'FI', 'SV', 'CS', 'ET', 'LV', 'LT', 'HU', 'MT', 'PL', 'SK', 'SL', 'BG', 'RO', 'HR'],
+            },
+            {
+                stage: '8 Weeks',
+                requestType: 'No Changes',
+                position: 4,
+                segmentTitle: 'FOREIGN AFFAIRS COUNCIL...',
+                segmentDateTime: '2025-10-21 10:00 - 12:30 14:00 - 18:30',
+                requestDate: '01.10.2025',
+                providerCode: '0400M015',
+                place: 'BXL',
+                coreperCode: 'A.99',
+                regime: '23/23',
+                passiveLanguages: ['FR', 'DE', 'EN', 'IT', 'ES', 'NL', 'PT', 'EL', 'DA', 'FI', 'SV', 'CS', 'ET', 'LV', 'LT', 'HU', 'MT', 'PL', 'SK', 'SL', 'BG', 'RO', 'HR'],
+                activeLanguages: ['FR', 'DE', 'EN', 'IT', 'ES', 'NL', 'PT', 'EL', 'DA', 'FI', 'SV', 'CS', 'ET', 'LV', 'LT', 'HU', 'MT', 'PL', 'SK', 'SL', 'BG', 'RO', 'HR'],
+                fullHalfDay: 'F',
+                extraHours: 0,
+                interpretersPerLang: 3,
+                totalInterpret: 69,
+                orderStatus: 'Update',
+                comments: 'Standard',
+                expiryDate: '',
+                estimateCosts: '€103.500,00',
+                initialLanguages: ['FR', 'DE', 'EN', 'IT', 'ES', 'NL', 'PT', 'EL', 'DA', 'FI', 'SV', 'CS', 'ET', 'LV', 'LT', 'HU', 'MT', 'PL', 'SK', 'SL', 'BG', 'RO', 'HR'],
+            },
+            {
+                stage: '8 Weeks',
+                requestType: 'Update',
+                position: 5,
+                segmentTitle: 'ECONOMIC AND FINANCIAL AFFAIRS COUNCIL',
+                segmentDateTime: '2025-10-21 10:00 - 12:30 14:00 - 18:30',
+                requestDate: '08.10.2025',
+                providerCode: '0400M421',
+                place: 'BXL',
+                coreperCode: 'D.99',
+                regime: '22/22',
+                passiveLanguages: ['FR', 'DE', 'EN', 'IT', 'ES', 'NL', 'PT', 'EL', 'DA', 'FI', 'SV', 'CS', 'ET', 'LV', 'LT', 'HU', 'MT', 'PL', 'SK', 'SL', 'BG', 'RO', 'HR', 'UK'],
+                activeLanguages: ['FR', 'DE', 'EN', 'IT', 'ES', 'NL', 'PT', 'EL', 'DA', 'FI', 'SV', 'CS', 'ET', 'LV', 'LT', 'HU', 'MT', 'PL', 'SK', 'SL', 'BG', 'RO', 'HR', 'UK'],
+                removedByProvider: ['MT'],
+                cancelledByProvider: ['SL'],
+                languagesFrom: {6: ['NL']},
+                fullHalfDay: 'F',
+                extraHours: 0,
+                interpretersPerLang: 3,
+                totalInterpret: 69,
+                orderStatus: 'Update',
+                comments: 'Ukrainian has been added; Slovenian and Maltese have been removed. Dutch has been reused from a cancelled order. English from cancelled order will still be invoiced, although it was not used.',
+                expiryDate: '',
+                estimateCosts: '€103.500,00',
+                initialLanguages: ['FR', 'DE', 'EN', 'IT', 'ES', 'NL', 'PT', 'EL', 'DA', 'FI', 'SV', 'CS', 'ET', 'LV', 'LT', 'HU', 'MT', 'PL', 'SK', 'SL', 'BG', 'RO', 'HR'],
+            },
+            {
+                stage: '8 Weeks',
+                requestType: 'Cancelled',
+                position: 6,
+                segmentTitle: 'BRIEFING EMPLOYMENT, SOCIAL POLICY, HEALTH, AND CONSUMER AFFAIRS COUNCIL',
+                segmentDateTime: '2025-10-21 14:00 14:45',
+                requestDate: '08.10.2025',
+                providerCode: '0400MB22',
+                place: 'BXL',
+                coreperCode: 'I.99',
+                regime: '2/2',
+                   passiveLanguages: ['EN', 'FR','NL'],
+                activeLanguages: ['EN', 'FR', ,'NL'],
+                fullHalfDay: 'H',
+                extraHours: 0,
+                interpretersPerLang: 2,
+                totalInterpret: 4,
+                orderStatus: 'Cancelled',
+                cancelled: true,
+                languagesMovedTo: {7: ['FR'], 5: ['NL']},
+                comments: 'Order cancelled - EN still to be paid (FR reused in Order #7, NL reused in Order #5)',
+                expiryDate: '',
+                estimateCosts: '€5.800,00',
+                initialLanguages: ['FR', 'EN', 'NL']
+            },
+            {
+                stage: '8 Weeks',
+                requestType: 'Update',
+                position: 7,
+                segmentTitle: 'BRIEFING EDUCATION, YOUTH, CULTURE AND SPORT COUNCIL',
+                segmentDateTime: '2025-10-22 14:00 14:45',
+                requestDate: '08.10.2025',
+                providerCode: '0400MB44',
+                place: 'BXL',
+                coreperCode: 'K.99',
+                regime: '2/2',
+                passiveLanguages: ['EN', 'FR'],
+                activeLanguages: ['EN', 'FR',],
+                fullHalfDay: 'H',
+                extraHours: 0,
+                interpretersPerLang: 2,
+                totalInterpret: 4,
+                orderStatus: 'Update',
+                languagesFrom: {6: ['FR']},
+                comments: 'FR interpreter moved from Order #6 (BRIEFING EMPLOYMENT, SOCIAL POLICY, HEALTH, AND CONSUMER AFFAIRS COUNCIL - CANCELLED)',
+                expiryDate: '',
+                estimateCosts: '€5.800,00',
+                initialLanguages: ['FR']
+            },
+            {
+                stage: '8 Weeks',
+                requestType: 'Update',
+                position: 8,
+                segmentTitle: 'PRESS CONFERENCE AGRICULTURE AND FISHERIES COUNCIL',
+                segmentDateTime: '2025-10-22 14:00 14:45',
+                requestDate: '13.10.2025',
+                providerCode: '0400MP25',
+                place: 'BXL',
+                coreperCode: 'F.99',
+                regime: '7/7',
+                passiveLanguages: ['FR', 'DE', 'EN', 'IT', 'ES', 'NL', 'DA'],
+                activeLanguages: ['FR', 'DE', 'EN', 'IT', 'ES', 'NL', 'DA'],
+                fullHalfDay: 'H',
+                extraHours: 0,
+                interpretersPerLang: 2,
+                totalInterpret: 14,
+                orderStatus: 'Update',
+                comments: 'Original cost €1,800 (for F-day, 21 interp) was incorrect. Values updated as requested, new cost €20,300 is correct for BXL/H rate (14 * 1250).',
+                expiryDate: '',
+                estimateCosts: '€20.300,00',
+                initialLanguages: ['FR', 'DE', 'EN', 'IT', 'ES', 'NL', 'DA'],
+            },
+            {
+                stage: '2 weeks',
+                requestType: 'No Changes',
+                position: 9,
+                segmentTitle: 'PEC-OFFICIAL VISIT',
+                segmentDateTime: '2025-10-26 12:00 - 15:00',
+                requestDate: '13.10.2025',
+                providerCode: '5200EU07',
+                place: 'BXL',
+                coreperCode: '',
+                regime: '2/2',
+                passiveLanguages: ['EN', 'RU'],
+                activeLanguages: ['EN', 'RU'],
+                fullHalfDay: 'H',
+                extraHours: 0,
+                interpretersPerLang: 2,
+                totalInterpret: 4,
+                orderStatus: 'No Changes',
+                comments: '',
+                expiryDate: '',
+                estimateCosts: '€5.800,00',
+                initialLanguages: ['EN', 'RU'],
+            },
+            {
+                stage: '2 weeks',
+                requestType: 'Update',
+                position: 10,
+                segmentTitle: 'INFORMAL COREPER 1 - PERMANENT REPRESENTATIVES COMMITTEE',
+                segmentDateTime: '2025-10-26 12:00 - 15:00',
+                requestDate: '13.10.2025',
+                providerCode: '0400CR1P',
+                place: 'BXL',
+                coreperCode: 'A.01',
+                regime: '4/4',
+                passiveLanguages: ['FR', 'DE', 'EN', 'PL'],
+                activeLanguages: ['FR', 'DE', 'EN', 'PL'],
+                removedByProvider: [],
+                fullHalfDay: 'H',
+                extraHours: 0,
+                interpretersPerLang: 2,
+                totalInterpret: 8,
+                orderStatus: 'Update',
+                comments: '',
+                expiryDate: '',
+                estimateCosts: '€11.600,00',
+                initialLanguages: ['FR', 'DE', 'EN'],
+            },
+            {
+                stage: '1 week',
+                requestType: 'New',
+                position: 11,
+                segmentTitle: 'ENVIRONMENT COUNCIL - MINISTERIAL LUNCH',
+                segmentDateTime: '2025-10-26 13:00 - 13:30 13:30 - 14:30',
+                requestDate: '13.10.2025',
+                providerCode: '0400M575',
+                place: 'BXL',
+                coreperCode: 'J.99',
+                regime: '18/18',
+                passiveLanguages: ['FR', 'DE', 'EN', 'IT', 'ES', 'PT', 'EL', 'CS', 'ET', 'LT', 'HU', 'MT', 'PL', 'SK', 'SL', 'BG', 'RO', 'HR'],
+                activeLanguages: ['FR', 'DE', 'EN', 'IT', 'ES', 'PT', 'EL', 'CS', 'ET', 'LT', 'HU', 'MT', 'PL', 'SK', 'SL', 'BG', 'RO', 'HR'],
+                fullHalfDay: 'H',
+                extraHours: 0,
+                interpretersPerLang: 1,
+                totalInterpret: 18,
+                orderStatus: 'New',
+                comments: '',
+                expiryDate: '',
+                estimateCosts: '€26.100,00',
+                initialLanguages: ['FR', 'DE', 'EN', 'IT', 'ES', 'PT', 'EL', 'CS', 'ET', 'LT', 'HU', 'MT', 'PL', 'SK', 'SL', 'BG', 'RO', 'HR'],
+            }
+        ];
+
+        // Cost calculation rules
+        const costRules = {
+            'BXL': {
+                'H': 1250,
+                'F': 1300
+            },
+            'LUX': {
+                'H': 1750,
+                'F': 1800
+            }
+        };
+
+        function calculateCost(order) {
+            const place = order.place;
+            const dayType = order.fullHalfDay;
+            const interpreters = order.totalInterpret;
+
+            if (costRules[place] && costRules[place][dayType]) {
+                const rate = costRules[place][dayType];
+                return rate * interpreters;
+            }
+            return 0; // Default case if rules don't match
+        }
+
+        function formatCurrency(value) {
+            return `€${value.toLocaleString('de-DE', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+        }
+        
+        // Verify and update costs before rendering - DISABLED to preserve manual cost values
+        // orders.forEach(order => {
+        //     // Cost recalculation disabled - using manual values from order data
+        // });
+
+
+        function isLanguageNew(lang, order) {
+            return order.initialLanguages && !order.initialLanguages.includes(lang);
+        }
+
+        function getLanguageClass(lang, order) {
+            // Check for the specific segment title first
+            if (order.segmentTitle === 'PRESS CONFERENCE AGRICULTURE AND FISHERIES COUNCIL') {
+                return 'lang-standard'; // Force grey for this order
+            }
+            // Check if title includes "BRIEFING"
+            if (order.segmentTitle.includes('BRIEFING')) {
+                return 'lang-standard'; // Force grey for all BRIEFING orders
+            }
+
+            // Special handling for ENVIRONMENT COUNCIL - MINISTERIAL LUNCH
+            // Only FR, DE, EN are priority languages for this order
+            if (order.segmentTitle === 'ENVIRONMENT COUNCIL - MINISTERIAL LUNCH') {
+                const environmentPriorityLangs = ['FR', 'DE', 'EN'];
+                const isPriority = environmentPriorityLangs.includes(lang);
+                const isNew = isLanguageNew(lang, order);
+                
+                if (isPriority && isNew) return 'lang-new-priority';
+                if (isPriority) return 'lang-priority';
+                if (isNew) return 'lang-new';
+                return 'lang-standard';
+            }
+
+            const isPriority = PRIORITY_LANGUAGES.includes(lang);
+            const isNew = isLanguageNew(lang, order);
+            
+            if (isPriority && isNew) return 'lang-new-priority';
+            if (isPriority) return 'lang-priority';
+            if (isNew) return 'lang-new';
+            
+            if (STANDARD_GREY_LANGUAGES.includes(lang)) {
+                return 'lang-standard';
+            }
+            
+            return 'lang-standard';
+        }
+
+        function formatDateTime() {
+            const now = new Date();
+            return now.toLocaleString('en-GB', {
+                day: '2-digit',
+                month: '2-digit',
+                year: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit'
+            });
+        }
+
+        function renderLanguageBadges(languages, order) {
+            return languages.map(lang => {
+                // Special handling for ENVIRONMENT COUNCIL - MINISTERIAL LUNCH
+                // Only FR, DE, EN are priority languages for this order
+                let isPriority;
+                if (order.segmentTitle === 'ENVIRONMENT COUNCIL - MINISTERIAL LUNCH') {
+                    const environmentPriorityLangs = ['FR', 'DE', 'EN'];
+                    isPriority = environmentPriorityLangs.includes(lang);
+                } else {
+                    isPriority = PRIORITY_LANGUAGES.includes(lang);
+                }
+                
+                // For the special cases, don't show the star
+                const isSpecialCase = order.segmentTitle === 'PRESS CONFERENCE AGRICULTURE AND FISHERIES COUNCIL' ||
+                                      order.segmentTitle.includes('BRIEFING');
+
+                // Check if this is a cancelled order
+                if (order.cancelled) {
+                    // Check if this language was moved to another order
+                    let wasReused = false;
+                    let targetOrder = null;
+                    if (order.languagesMovedTo) {
+                        for (const [target, langs] of Object.entries(order.languagesMovedTo)) {
+                            if (langs.includes(lang)) {
+                                wasReused = true;
+                                targetOrder = target;
+                                break;
+                            }
+                        }
+                    }
+                    
+                    if (wasReused) {
+                        // Show green badge with arrow icon for reused languages
+                        return `<span class="lang-badge lang-reused"><span class="reused-icon"></span>↻${lang}→#${targetOrder}</span>`;
+                    } else {
+                        // Show grey badge with ⊘ for cancelled languages
+                        return `<span class="lang-badge lang-cancelled">⊘ ${lang}</span>`;
+                    }
+                }
+                
+                // Check if this language was cancelled by provider
+                if (order.cancelledByProvider && order.cancelledByProvider.includes(lang)) {
+                    return `<span class="lang-badge" style="background-color: #6b7280; color: white;">✖ ${lang}</span>`;
+                }
+                
+                // Check if this language was removed by provider (Cancelled by EIP)
+                if (order.removedByProvider && order.removedByProvider.includes(lang)) {
+                    return `<span class="lang-badge lang-cancelled">⊘ ${lang}</span>`;
+                }
+                
+                // Check if this language came from a cancelled order
+                if (order.languagesFrom) {
+                    for (const [source, langs] of Object.entries(order.languagesFrom)) {
+                        if (langs.includes(lang)) {
+                            // Show green badge for received languages
+                            return `<span class="lang-badge lang-reused"><span class="reused-icon"></span>↻${lang}←#${source}</span>`;
+                        }
+                    }
+                }
+
+                const isNew = isLanguageNew(lang, order);
+                let displayText = lang;
+                if (isPriority && !isSpecialCase) {
+                    displayText = `★ ${lang}`;
+                } else if (isNew && !isSpecialCase) {
+                    displayText = `• ${lang}`;
+                }
+                return `<span class="lang-badge ${getLanguageClass(lang, order)}">${displayText}</span>`;
+            }).join('');
+        }
+
+        function renderOrders() {
+            const tbody = document.getElementById('ordersTable');
+            
+            // Group orders by stage categories
+            const stageGroups = {
+                '8+ Weeks': [],
+                '8 to 2 Weeks': [],
+                '2 weeks': [],
+                '1 week': []
+            };
+            
+            orders.forEach(order => {
+                if (order.stage === '8 Weeks') { // All current orders are '8 Weeks', map them to '8+ Weeks'
+                    stageGroups['8+ Weeks'].push(order);
+                } else if (order.stage === '8 to 2 Weeks') {
+                    stageGroups['8 to 2 Weeks'].push(order);
+                } else if (order.stage === '2 weeks') {
+                    stageGroups['2 weeks'].push(order);
+                } else {
+                    // All other stages go to '1 week'
+                    stageGroups['1 week'].push(order);
+                }
+            });
+            
+            let html = '';
+            
+            // Calculate overall grand total across all groups
+            let overallGrandTotal = 0;
+            Object.keys(stageGroups).forEach((groupName) => {
+                stageGroups[groupName].forEach(order => {
+                    const costStr = order.estimateCosts.replace('€', '').replace(/\./g, '').replace(',', '.');
+                    overallGrandTotal += parseFloat(costStr) || 0;
+                });
+            });
+            
+            // Render each group
+            Object.keys(stageGroups).forEach((groupName, index) => {
+                const groupOrders = stageGroups[groupName];
+                if (groupOrders.length === 0) return;
+                
+                // Calculate group totals
+                let totalInterpreters = 0;
+                let totalCost = 0;
+                
+                groupOrders.forEach(order => {
+                    totalInterpreters += order.totalInterpret;
+                    // Parse cost (remove € symbol and commas)
+                    const costStr = order.estimateCosts.replace('€', '').replace(/\./g, '').replace(',', '.');
+                    totalCost += parseFloat(costStr) || 0;
+                });
+                
+                // Render orders in this group
+                groupOrders.forEach(order => {
+                    
+                    // --- MODIFICATION START ---
+                    // Extract date and time parts
+                    const fullDateTime = order.segmentDateTime;
+                    const datePart = fullDateTime.split(' ')[0];
+                    const timePart = fullDateTime.substring(fullDateTime.indexOf(' ') + 1);
+                    
+                    // Regex to find all HH:MM - HH:MM patterns
+                    const timeRegex = /\d{2}:\d{2} - \d{2}:\d{2}/g;
+                    const matches = timePart.match(timeRegex);
+                    
+                    let formattedTime;
+                    if (matches) {
+                        // Join multiple ranges with a line break
+                        formattedTime = matches.join('<br>');
+                    } else {
+                        // Handle formats like '14:00 14:45' -> '14:00 - 14:45'
+                        formattedTime = timePart.replace(/(\d{2}:\d{2}) (\d{2}:\d{2})/, '$1 - $2');
+                    }
+                    // --- MODIFICATION END ---
+                    
+                    
+                    // Add separator row before position 5
+                    if (order.position === 5) {
+                        html += `
+                            <tr>
+                                <th colspan="20" class="warning-text">EARLIER PLACED 8 WEEK ORDERS FOR WEEK 20-26.10.2025 WITH CHANGES</th>
+                            </tr>
+                            <tr>
+                                <th class="col-position" style="background-color: #1e3a8a; color: white;">Order Number</th>
+                                <th class="col-stage" style="background-color: #1e3a8a; color: white;">Stage</th>
+                                <th class="col-request-type" style="background-color: #1e3a8a; color: white;">Request Type</th>
+                                <th class="col-connections" style="background-color: #1e3a8a; color: white;">Connections</th>
+                                <th class="col-segment-title" style="background-color: #1e3a8a; color: white;">Segment Title</th>
+                                <th class="col-plc" style="background-color: #1e3a8a; color: white;">PLC</th>
+                                <th class="col-segment-date" style="background-color: #1e3a8a; color: white;">Segment Date</th>
+                                <th class="col-segment-time" style="background-color: #1e3a8a; color: white;">Segment Time</th>
+                                <th class="col-request-date" style="background-color: #1e3a8a; color: white;">Request Date</th>
+                                <th class="col-provider-code" style="background-color: #1e3a8a; color: white;">Provider Code</th>
+                                <th class="col-coreper-code" style="background-color: #1e3a8a; color: white;">Coreper Code</th>
+                                <th class="col-regime" style="background-color: #1e3a8a; color: white;">Regime</th>
+                                <th style="background-color: #1e3a8a; color: white;">Passive Languages</th>
+                                <th style="background-color: #1e3a8a; color: white;">Active Languages</th>
+                                <th class="col-half-full-day" style="background-color: #1e3a8a; color: white;">Half/Full day</th>
+                                <th class="col-extra-hours" style="background-color: #1e3a8a; color: white;">Extra Hours</th>
+                                <th class="col-interpr-per-lang" style="background-color: #1e3a8a; color: white;">Interpr per Language</th>
+                                <th class="col-total-interpret" style="background-color: #1e3a8a; color: white;">Total Interpret</th>
+                                <th class="col-deadline" style="background-color: #1e3a8a; color: white;">Deadline Expiry Date</th>
+                                <th class="col-estimate-costs" style="background-color: #1e3a8a; color: white;">Estimate Costs</th>
+                            </tr>
+                        `;
+                    }
+                    
+                    // Determine row class
+                    let rowClass = index > 0 ? 'stage-group' : '';
+                    if (order.cancelled) {
+                        rowClass += ' cancelled-row';
+                    }
+                    
+                    // Display segment title with strikethrough if cancelled
+                    let segmentTitleDisplay = order.segmentTitle;
+                    if (order.cancelled) {
+                        segmentTitleDisplay = `<del style="text-decoration: line-through; color: inherit;">${order.segmentTitle}</del>`;
+                    }
+                    
+                    // Apply strikethrough wrapper to all text if cancelled
+                    const strikeWrap = (text) => order.cancelled ? `<del style="text-decoration: line-through; color: inherit;">${text}</del>` : text;
+                    
+                    // Calculate connections
+                    let connectionsDisplay = '';
+                    if (order.cancelled && order.languagesMovedTo) {
+                        // Count total languages being moved
+                        let totalLangs = 0;
+                        const targetOrders = [];
+                        for (const [target, langs] of Object.entries(order.languagesMovedTo)) {
+                            totalLangs += langs.length;
+                            targetOrders.push(target);
+                        }
+                        const targetText = targetOrders.map(num => `#${num}`).join(', ');
+                        
+                        connectionsDisplay = `
+                            <div class="connection-indicator">
+                                <div class="connection-badge outgoing traffic-light">
+                                    ↺
+                                    <span class="connection-count-badge-outgoing">${totalLangs}</span>
+                                </div>
+                                <div class="traffic-light-label">${targetText}</div>
+                            </div>
+                        `;
+                    }
+                    if (order.languagesFrom) {
+                        // Count total languages being received
+                        let totalLangs = 0;
+                        const sourceOrders = [];
+                        for (const [source, langs] of Object.entries(order.languagesFrom)) {
+                            totalLangs += langs.length;
+                            sourceOrders.push(source);
+                        }
+                        const sourceText = sourceOrders.map(num => `#${num}`).join(', ');
+                        
+                        connectionsDisplay = `
+                            <div class="connection-indicator">
+                                <div class="connection-badge incoming">
+                                    ↻
+                                    <span class="connection-count-badge">${totalLangs}</span>
+                                </div>
+                                <div class="connection-orders">${sourceText}</div>
+                            </div>
+                        `;
+                    }
+                    
+                    html += `
+                        <tr class="${rowClass} order-group-start">
+                            <td class="text-gray-900 col-position">${strikeWrap(order.position)}</td>
+                            <td class="text-gray-600">${strikeWrap(order.stage)}</td>
+                            <td class="text-gray-600">${strikeWrap(order.requestType)}</td>
+                            <td class="text-gray-600 col-connections">${connectionsDisplay}</td>
+                            <td class="text-gray-900 font-medium col-segment-title">${segmentTitleDisplay}</td>
+                            <td class="text-gray-600">${strikeWrap(order.place)}</td>
+                            <td class="text-gray-600">${strikeWrap(datePart)}</td>
+                            <td class="text-gray-600">${strikeWrap(formattedTime)}</td>
+                            <td class="text-gray-600 col-request-date">${strikeWrap(order.requestDate)}</td>
+                            <td class="text-gray-600">${strikeWrap(order.providerCode)}</td>
+                            <td class="text-gray-600 col-coreper-code">${strikeWrap(order.coreperCode)}</td>
+                            <td class="text-gray-600 col-regime">${strikeWrap(order.regime)}</td>
+                            <td>
+                                <div class="lang-badges">
+                                    ${renderLanguageBadges(order.passiveLanguages, order)}
+                                </div>
+                            </td>
+                            <td>
+                                <div class="lang-badges">
+                                    ${renderLanguageBadges(order.activeLanguages, order)}
+                                </div>
+                            </td>
+                            <td class="text-gray-600 text-center">${strikeWrap(order.fullHalfDay)}</td>
+                            <td class="text-gray-600 text-center">${strikeWrap(order.extraHours)}</td>
+                            <td class="text-gray-600 text-center">${strikeWrap(order.interpretersPerLang)}</td>
+                            <td class="text-gray-600 text-center">${strikeWrap(order.totalInterpret)}</td>
+                            <td class="text-gray-600">${strikeWrap(order.expiryDate)}</td>
+                            <td class="text-gray-600">${strikeWrap(order.estimateCosts)}</td>
+                        </tr>
+                    `;
+                    
+                    // Add notes row for cancelled orders
+                    if (order.cancelled && order.languagesMovedTo) {
+                        const movedToOrders = Object.keys(order.languagesMovedTo);
+                        movedToOrders.forEach(targetOrder => {
+                            const langs = order.languagesMovedTo[targetOrder];
+                            const targetOrderObj = orders.find(o => o.position === parseInt(targetOrder));
+                            const targetTitle = targetOrderObj ? targetOrderObj.segmentTitle : `Order #${targetOrder}`;
+                            const langCount = langs.length;
+                            const langText = langCount === 1 ? `${langCount} language (${langs.join(', ')})` : `${langCount} languages (${langs.join(', ')})`;
+                            html += `
+                                <tr class="notes-row order-group-middle">
+                                    <td colspan="20">
+                                        <span class="notes-label">NOTES:</span>
+                                        <span class="notes-badge">
+                                            <span class="notes-icon">↻</span>
+                                            ${langText} reused and sent to → Order #${targetOrder} (${targetTitle})
+                                        </span>
+                                    </td>
+                                </tr>
+                            `;
+                        });
+                    }
+                    
+                    // Add notes row for orders that received languages from cancelled orders
+                    if (order.languagesFrom) {
+                        const fromOrders = Object.keys(order.languagesFrom);
+                        fromOrders.forEach(sourceOrder => {
+                            const langs = order.languagesFrom[sourceOrder];
+                            const sourceOrderObj = orders.find(o => o.position === parseInt(sourceOrder));
+                            const sourceTitle = sourceOrderObj ? sourceOrderObj.segmentTitle : `Order #${sourceOrder}`;
+                            const langCount = langs.length;
+                            const langText = langCount === 1 ? `${langCount} language (${langs.join(', ')})` : `${langCount} languages (${langs.join(', ')})`;
+                            html += `
+                                <tr class="notes-row order-group-middle">
+                                    <td colspan="20">
+                                        <span class="notes-label">NOTES:</span>
+                                        <span class="notes-badge">
+                                            <span class="notes-icon">↻</span>
+                                            ${langText} received from → Order #${sourceOrder} (${sourceTitle})
+                                        </span>
+                                    </td>
+                                </tr>
+                            `;
+                        });
+                    }
+                    
+                    // Add comment row after notes (last row of order group)
+                    html += `
+                        <tr class="comment-row order-group-end">
+                            <td colspan="20"><span class="comment-label">COMMENT:</span> ${order.comments}</td>
+                        </tr>
+                    `;
+                    
+                    // Add separator row after position 8
+                    if (order.position === 8) {
+                        html += `
+                            <tr>
+                                <th colspan="20" class="warning-text">EARLIER PLACED 2 WEEK ORDERS FOR WEEK 20-26.10.2025 WITHOUT CHANGES</th>
+                            </tr>
+                            <tr>
+                                <th class="col-position" style="background-color: #1e3a8a; color: white;">Order Number</th>
+                                <th class="col-stage" style="background-color: #1e3a8a; color: white;">Stage</th>
+                                <th class="col-request-type" style="background-color: #1e3a8a; color: white;">Request Type</th>
+                                <th class="col-connections" style="background-color: #1e3a8a; color: white;">Connections</th>
+                                <th class="col-segment-title" style="background-color: #1e3a8a; color: white;">Segment Title</th>
+                                <th class="col-plc" style="background-color: #1e3a8a; color: white;">PLC</th>
+                                <th class="col-segment-date" style="background-color: #1e3a8a; color: white;">Segment Date</th>
+                                <th class="col-segment-time" style="background-color: #1e3a8a; color: white;">Segment Time</th>
+                                <th class="col-request-date" style="background-color: #1e3a8a; color: white;">Request Date</th>
+                                <th class="col-provider-code" style="background-color: #1e3a8a; color: white;">Provider Code</th>
+                                <th class="col-coreper-code" style="background-color: #1e3a8a; color: white;">Coreper Code</th>
+                                <th class="col-regime" style="background-color: #1e3a8a; color: white;">Regime</th>
+                                <th style="background-color: #1e3a8a; color: white;">Passive Languages</th>
+                                <th style="background-color: #1e3a8a; color: white;">Active Languages</th>
+                                <th class="col-half-full-day" style="background-color: #1e3a8a; color: white;">Half/Full day</th>
+                                <th class="col-extra-hours" style="background-color: #1e3a8a; color: white;">Extra Hours</th>
+                                <th class="col-interpr-per-lang" style="background-color: #1e3a8a; color: white;">Interpr per Language</th>
+                                <th class="col-total-interpret" style="background-color: #1e3a8a; color: white;">Total Interpret</th>
+                                <th class="col-deadline" style="background-color: #1e3a8a; color: white;">Deadline Expiry Date</th>
+                                <th class="col-estimate-costs" style="background-color: #1e3a8a; color: white;">Estimate Costs</th>
+                            </tr>
+                        `;
+                    }
+                    
+                    // Add separator row after position 9 (above order 10)
+                    if (order.position === 9) {
+                        html += `
+                            <tr>
+                                <th colspan="20" class="warning-text">EARLIER PLACED 2 WEEK ORDERS FOR WEEK 20-26.10.2025 WITH CHANGES</th>
+                            </tr>
+                            <tr>
+                                <th class="col-position" style="background-color: #1e3a8a; color: white;">Order Number</th>
+                                <th class="col-stage" style="background-color: #1e3a8a; color: white;">Stage</th>
+                                <th class="col-request-type" style="background-color: #1e3a8a; color: white;">Request Type</th>
+                                <th class="col-connections" style="background-color: #1e3a8a; color: white;">Connections</th>
+                                <th class="col-segment-title" style="background-color: #1e3a8a; color: white;">Segment Title</th>
+                                <th class="col-plc" style="background-color: #1e3a8a; color: white;">PLC</th>
+                                <th class="col-segment-date" style="background-color: #1e3a8a; color: white;">Segment Date</th>
+                                <th class="col-segment-time" style="background-color: #1e3a8a; color: white;">Segment Time</th>
+                                <th class="col-request-date" style="background-color: #1e3a8a; color: white;">Request Date</th>
+                                <th class="col-provider-code" style="background-color: #1e3a8a; color: white;">Provider Code</th>
+                                <th class="col-coreper-code" style="background-color: #1e3a8a; color: white;">Coreper Code</th>
+                                <th class="col-regime" style="background-color: #1e3a8a; color: white;">Regime</th>
+                                <th style="background-color: #1e3a8a; color: white;">Passive Languages</th>
+                                <th style="background-color: #1e3a8a; color: white;">Active Languages</th>
+                                <th class="col-half-full-day" style="background-color: #1e3a8a; color: white;">Half/Full day</th>
+                                <th class="col-extra-hours" style="background-color: #1e3a8a; color: white;">Extra Hours</th>
+                                <th class="col-interpr-per-lang" style="background-color: #1e3a8a; color: white;">Interpr per Language</th>
+                                <th class="col-total-interpret" style="background-color: #1e3a8a; color: white;">Total Interpret</th>
+                                <th class="col-deadline" style="background-color: #1e3a8a; color: white;">Deadline Expiry Date</th>
+                                <th class="col-estimate-costs" style="background-color: #1e3a8a; color: white;">Estimate Costs</th>
+                            </tr>
+                        `;
+                    }
+                    
+                    // Add separator row after position 10 (above order 11)
+                    if (order.position === 10) {
+                        html += `
+                            <tr>
+                                <th colspan="20" class="warning-text">NEW ONE WEEK ORDERS FOR WEEK 20-26.10.2025</th>
+                            </tr>
+                            <tr>
+                                <th class="col-position" style="background-color: #1e3a8a; color: white;">Order Number</th>
+                                <th class="col-stage" style="background-color: #1e3a8a; color: white;">Stage</th>
+                                <th class="col-request-type" style="background-color: #1e3a8a; color: white;">Request Type</th>
+                                <th class="col-connections" style="background-color: #1e3a8a; color: white;">Connections</th>
+                                <th class="col-segment-title" style="background-color: #1e3a8a; color: white;">Segment Title</th>
+                                <th class="col-plc" style="background-color: #1e3a8a; color: white;">PLC</th>
+                                <th class="col-segment-date" style="background-color: #1e3a8a; color: white;">Segment Date</th>
+                                <th class="col-segment-time" style="background-color: #1e3a8a; color: white;">Segment Time</th>
+                                <th class="col-request-date" style="background-color: #1e3a8a; color: white;">Request Date</th>
+                                <th class="col-provider-code" style="background-color: #1e3a8a; color: white;">Provider Code</th>
+                                <th class="col-coreper-code" style="background-color: #1e3a8a; color: white;">Coreper Code</th>
+                                <th class="col-regime" style="background-color: #1e3a8a; color: white;">Regime</th>
+                                <th style="background-color: #1e3a8a; color: white;">Passive Languages</th>
+                                <th style="background-color: #1e3a8a; color: white;">Active Languages</th>
+                                <th class="col-half-full-day" style="background-color: #1e3a8a; color: white;">Half/Full day</th>
+                                <th class="col-extra-hours" style="background-color: #1e3a8a; color: white;">Extra Hours</th>
+                                <th class="col-interpr-per-lang" style="background-color: #1e3a8a; color: white;">Interpr per Language</th>
+                                <th class="col-total-interpret" style="background-color: #1e3a8a; color: white;">Total Interpret</th>
+                                <th class="col-deadline" style="background-color: #1e3a8a; color: white;">Deadline Expiry Date</th>
+                                <th class="col-estimate-costs" style="background-color: #1e3a8a; color: white;">Estimate Costs</th>
+                            </tr>
+                        `;
+                    }
+                });
+                
+//                 // Add Lump Sum and Grand Total for 8+ Weeks
+//                 if (groupName === '8+ Weeks') {
+//                     
+//                     const lumpSumLabel = "Lump Sum:";
+//                     const lumpSumValue = "€91,837.50"; // Using user-provided value
+//                     
+//                     const grandTotalLabel = "Grand Total:";
+//                     const grandTotalValue = `€${totalCost.toLocaleString('en-US', {minimumFractionDigits: 0, maximumFractionDigits: 0})}`;
+// 
+//                     html += `
+//                         <tr class="total-row">
+//                             <td colspan="19" style="text-align: right; padding-right: 16px;"></td>
+//                             <td style="text-align: left;">${lumpSumLabel}</td>
+//                             <td style="text-align: left;">${lumpSumValue}</td>
+//                         </tr>
+//                         <tr class="grand-total-row">
+//                             <td colspan="19" style="text-align: right; padding-right: 16px;"></td>
+//                             <td style="text-align: left;">${grandTotalLabel}</td>
+//                             <td style="text-align: left;">${grandTotalValue}</td>
+//                         </tr>
+//                     `;
+//                 }
+                
+                // Add Grand Total for all other groups
+                // Removed individual group totals - will show overall grand total at end
+            });
+            
+            // Add overall Grand Total at the end
+            const grandTotalLabel = "Grand Total:";
+            const grandTotalValue = `€${overallGrandTotal.toLocaleString('de-DE', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+            
+            html += `
+                <tr class="grand-total-row">
+                    <td colspan="18" style="text-align: right; padding-right: 16px;"></td>
+                    <td style="text-align: left;">${grandTotalLabel}</td>
+                    <td style="text-align: left;">${grandTotalValue}</td>
+                </tr>
+            `;
+            
+            tbody.innerHTML = html;
+        }
+
+        document.getElementById('dateRange').textContent = `${dateRange.start} - ${dateRange.end}`;
+        document.getElementById('generated').innerHTML = `<span>Changes summary</span><span>Generated: ${formatDateTime()}, Page 1</span>`;
+        renderOrders();
+    </script>
+</body>
+</html>
